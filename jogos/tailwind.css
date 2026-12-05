@@ -1,0 +1,56 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+
+@font-face {
+  font-family: Nunito;
+  src: url("../fonts/nunito-latin-800-normal.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url("../fonts/nunito-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@theme {
+  --font-sans: Nunito, system-ui, sans-serif;
+  --color-night: #100f1d;
+  --color-lime: #cef975;
+  --color-peach: #ffbc92;
+  --color-sky: #a5e6ff;
+  --color-pink: #ffc4ea;
+  --color-muted: #d4cfe4;
+}
+@layer base {
+  :focus-visible { outline: 3px solid var(--color-sky); outline-offset: 4px; }
+}
+@layer components {
+  .skip { @apply sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-night focus:p-4; }
+  .brand-mark { @apply grid size-9 shrink-0 place-items-center rounded-xl bg-lime font-black text-night; }
+  .hero {
+    background: radial-gradient(ellipse at 100% 0%, #48317b 0%, transparent 60%), #211b3c;
+    border: 1px solid #534476;
+  }
+  .eyebrow { @apply text-sm font-black tracking-widest uppercase; }
+  .action { @apply flex min-h-12 items-center justify-between gap-3 rounded-xl px-4 py-3 font-black hover:brightness-110; }
+  .action span { @apply text-sm; }
+  .secondary { @apply rounded-xl border border-[#635a7a] px-3 py-2 text-sm font-bold hover:bg-[#352b50]; }
+  .game, .panel { @apply rounded-3xl border border-[#3d3456] bg-[#1c172c]; }
+  .game { @apply flex flex-col overflow-hidden; }
+  .cover { @apply relative h-48 overflow-hidden sm:h-56; }
+  .cover img { @apply block h-full w-full object-cover; }
+  .bottle-cover { background: radial-gradient(ellipse, #44396d, #15182a 75%); }
+  .bottle-cover img { @apply mx-auto w-auto object-contain p-4; }
+  .dungeon-cover { background: #241c1c; }
+  .football-cover { background: #105343; }
+  .football-cover img { object-position: center 25%; }
+  .pet-cover .habitat { @apply absolute inset-0 blur-[2px]; }
+  .pet-cover .pet { @apply relative mx-auto w-auto object-contain; }
+  .game-body { @apply flex flex-1 flex-col px-5 pt-5 pb-4; }
+  .game-body h3 { @apply mt-1 text-2xl leading-tight font-black; }
+  .description { @apply mt-2 mb-5 flex-1 text-muted; }
+  .release { @apply min-h-8 w-fit py-1 text-sm text-muted underline decoration-[#9585b5] underline-offset-4 hover:text-white; }
+  .game-body .release { @apply mt-1; }
+  .panel { @apply p-5 sm:p-7; }
+}

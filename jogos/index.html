@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111323">
+  <meta name="description" content="Jogue Desafio da Garrafa no navegador e baixe os jogos Android da Zona Educacional.">
+  <title>Arcade · Zona Educacional</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./share.js" defer></script>
+</head>
+<body class="min-h-screen bg-night text-white antialiased">
+  <a class="skip" href="#jogos">Ir para os jogos</a>
+  <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+    <span class="flex items-center gap-3 font-bold"><span class="brand-mark" aria-hidden="true">Z</span> Zona Educacional</span>
+    <a class="secondary" href="#compartilhar">Compartilhar</a>
+  </header>
+  <main class="mx-auto max-w-6xl px-5 pb-12 sm:px-8">
+    <section class="hero my-5 rounded-4xl px-6 py-10 sm:px-11 sm:py-14" aria-labelledby="titulo">
+      <p class="eyebrow text-lime">Arcade da Zona Educacional</p>
+      <h1 id="titulo" class="mt-3 max-w-3xl text-5xl leading-[0.97] font-black tracking-tight sm:text-7xl">Sua próxima<br> <span class="text-lime">partida começa aqui.</span></h1>
+      <p class="mt-5 max-w-md text-lg text-muted">Escolha um jogo para abrir no navegador ou baixar no seu celular Android.</p>
+      <a class="action mt-7 w-fit bg-lime text-night" href="#jogos">Escolher jogo</a>
+    </section>
+
+    <section id="jogos" class="scroll-mt-5 pt-8" aria-labelledby="colecao">
+      <h2 id="colecao" class="mb-5 text-3xl font-black tracking-tight">Escolha seu jogo</h2>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <article class="game">
+          <div class="cover bottle-cover"><img src="../icons/icon-512.png" width="512" height="512" alt=""></div>
+          <div class="game-body">
+            <p class="eyebrow text-lime">No navegador</p>
+            <h3>Desafio da Garrafa</h3>
+            <p class="description">Controle o arremesso e tente fazer a garrafa cair em pé.</p>
+            <a class="action bg-lime text-night" href="../" aria-label="Jogar Desafio da Garrafa">Jogar agora</a>
+          </div>
+        </article>
+        <article class="game">
+          <div class="cover dungeon-cover"><img src="./assets/masmorra.webp" width="800" height="400" alt=""></div>
+          <div class="game-body">
+            <p class="eyebrow text-peach">Android · v1.0.2 · ARM64</p>
+            <h3>Corrida na Masmorra</h3>
+            <p class="description">Entre na masmorra e descubra até onde você consegue chegar.</p>
+            <a class="action bg-peach text-night" href="https://github.com/zonaeducacional/corrida-na-masmorra/releases/download/v1.0.2/Corrida-na-Masmorra-1.0.2-Android-arm64.apk" aria-label="Baixar Corrida na Masmorra para Android">Baixar APK <span>29 MB</span></a>
+            <a class="release" aria-label="Ver release de Corrida na Masmorra" href="https://github.com/zonaeducacional/corrida-na-masmorra/releases/tag/v1.0.2">Ver release</a>
+          </div>
+        </article>
+        <article class="game">
+          <div class="cover football-cover"><img src="./assets/futebol.webp" width="760" height="400" loading="lazy" alt=""></div>
+          <div class="game-body">
+            <p class="eyebrow text-sky">Android · v0.8.5</p>
+            <h3>Brasileirão do Janu</h3>
+            <p class="description">Escolha seu time e dispute o campeonato brasileiro.</p>
+            <a class="action bg-sky text-night" href="https://github.com/zonaeducacional/brasileirao-do-janu/releases/download/v0.8.5/brasileirao-ddo-janu.apk" aria-label="Baixar Brasileirão do Janu para Android">Baixar APK <span>5,5 MB</span></a>
+            <a class="release" aria-label="Ver release de Brasileirão do Janu" href="https://github.com/zonaeducacional/brasileirao-do-janu/releases/tag/v0.8.5">Ver release</a>
+          </div>
+        </article>
+        <article class="game">
+          <div class="cover pet-cover">
+            <img class="habitat" src="./assets/habitat.webp" width="360" height="360" loading="lazy" alt="">
+            <img class="pet" src="./assets/raposa.webp" width="361" height="361" loading="lazy" alt="">
+          </div>
+          <div class="game-body">
+            <p class="eyebrow text-pink">Android · v0.10.2</p>
+            <h3>Pet Live</h3>
+            <p class="description">Adote um pet virtual e cuide dele no dia a dia.</p>
+            <a class="action bg-pink text-night" href="https://github.com/zonaeducacional/pet-live/releases/download/v0.10.2/pet-live-v0.10.2.apk" aria-label="Baixar Pet Live para Android">Baixar APK <span>57 MB</span></a>
+            <a class="release" aria-label="Ver release de Pet Live" href="https://github.com/zonaeducacional/pet-live/releases/tag/v0.10.2">Ver release</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel mt-7" aria-labelledby="instalacao">
+      <h2 id="instalacao" class="text-xl font-black">Como instalar no Android</h2>
+      <p class="mt-2 text-muted">Toque em “Baixar APK” e abra o arquivo baixado. Se o Android pedir permissão para instalar apps dessa origem, autorize a instalação e desative a permissão depois. No iPhone, você pode jogar Desafio da Garrafa pelo navegador.</p>
+    </section>
+
+    <section id="compartilhar" class="panel mt-5 flex scroll-mt-5 flex-col gap-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="qr-titulo">
+      <div>
+        <h2 id="qr-titulo" class="text-2xl font-black">Compartilhe o arcade</h2>
+        <p class="mt-2 text-muted">Escaneie o QR code com a câmera do celular ou envie o link.</p>
+        <a id="catalog-link" class="release mt-3 inline-block break-all" href="https://zonaeducacional.github.io/desafiodagarrafa/jogos/">zonaeducacional.github.io/desafiodagarrafa/jogos/</a>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button id="copy-link" class="secondary" type="button" hidden>Copiar link</button>
+          <a class="secondary" href="./assets/qr-arcade.png" download>Baixar QR code</a>
+        </div>
+        <p id="copy-status" class="mt-2 text-lime" role="status"></p>
+      </div>
+      <img class="h-36 w-36 shrink-0 rounded-xl bg-white" src="./assets/qr-arcade.png" width="360" height="360" alt="QR code que abre esta página do arcade">
+    </section>
+  </main>
+</body>
+</html>
