@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desafio da Garrafa</title>
+<meta name="description" content="Arraste para lançar a garrafa e faça ela cair em pé.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eceef8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1220" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Garrafa">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-size:14px}[hidden]{display:none!important}
+@font-face{font-family:"Baloo 2";font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:400;font-display:swap;src:url(fonts/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
+
+/* layout: celular em uma coluna; tela larga com o quadro à esquerda e o painel à direita (bom para projetar) */
+:root{--bg:#eceef8;--panel:#fff;--ink:#1c2340;--muted:#575f84;--line:#d5d9ec;
+--board:#25705a;--board2:#134234;--chalk:#f4f8ef;--frame:#b9783f;--wood:#c4874c;--wood2:#8f5a2c;
+--note:#ffe173;--noteink:#3b2e00;--score:#1c2340;--scoreink:#c3c9ea;--gold:#ffd54a;
+--water:#1f9fd6;--cap:#e8462f;--glass:#d4f0f7;--good:#157f4d;--warn:#955d00;--bad:#c4342a;
+--display:"Baloo 2",system-ui,sans-serif;--body:Nunito,system-ui,sans-serif;--hand:"Patrick Hand","Baloo 2",cursive}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--panel:#1b2034;--ink:#eef0fb;--muted:#a8afcd;--line:#303755;--board:#1d5646;--board2:#0e2c23;--frame:#7d5030;--wood:#94603a;--wood2:#5f3c20;--note:#f0cf5a;--score:#262d4b;--good:#56d396;--warn:#f2b94b;--bad:#ff8a7e;--water:#35b2e8;--cap:#f0543d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1220;--panel:#1b2034;--ink:#eef0fb;--muted:#a8afcd;--line:#303755;--board:#1d5646;--board2:#0e2c23;--frame:#7d5030;--wood:#94603a;--wood2:#5f3c20;--note:#f0cf5a;--score:#262d4b;--good:#56d396;--warn:#f2b94b;--bad:#ff8a7e;--water:#35b2e8;--cap:#f0543d;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body)}
+main{max-width:560px;min-height:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(340px,1fr);align-content:start;gap:10px;box-sizing:border-box;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:grid;gap:8px}
+h1{font:800 1.75rem/1 var(--display);margin:0;text-align:center}
+h1 span{color:var(--water)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px}
+button{font:800 .82rem var(--body);border:0;border-radius:99px;padding:8px 10px;cursor:pointer;background:transparent;color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.modes button[aria-pressed=true]{background:var(--water);color:#06222f}
+.board{background:var(--score);border-radius:16px;padding:8px 8px 10px;display:grid;gap:7px}
+.score{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.score div{text-align:center;font-size:.68rem;font-weight:700;color:var(--scoreink)}
+.score div+div{border-left:1px solid rgba(255,255,255,.13)}
+.score b{display:block;font:800 1.5rem/1.15 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.prog{height:7px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s}
+#next{font-size:.72rem;color:var(--scoreink);text-align:center;line-height:1}
+.think{position:relative;background:var(--note);color:var(--noteink);border-radius:4px 4px 16px 4px;padding:12px 14px 10px;min-height:4.7em;margin-top:5px;box-shadow:0 4px 10px rgba(20,20,60,.14)}
+.think::before{content:"";position:absolute;top:-7px;left:50%;width:74px;height:15px;margin-left:-37px;background:rgba(255,255,255,.6);transform:rotate(-2deg)}
+.think h2{font:800 .95rem/1.2 var(--display);margin:0 0 2px}
+.think p{margin:0;line-height:1.35;font-weight:700;font-size:.92rem}
+#stage{position:relative;min-height:340px;border:8px solid var(--frame);border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,var(--board),var(--board2));box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 6px 16px rgba(20,20,60,.18)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-5px}
+#msg{position:absolute;left:10px;right:10px;top:10px;text-align:center;font:400 1.45rem/1.15 var(--hand);color:var(--chalk);pointer-events:none}
+#end{position:absolute;inset:0;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:16px;text-align:center;overflow:auto}
+#end h2{font:800 1.5rem/1.2 var(--display);margin:0}
+#end p{margin:0;max-width:34ch;line-height:1.4}
+#again,#new{background:var(--cap);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);padding:10px 22px;font-size:.9rem}
+#again:active,#new:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+#wv{font:800 1.35rem/1 var(--display);color:var(--water)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;--fill:33%}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--water) var(--fill),var(--line) var(--fill))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:#fff;border:6px solid var(--water);box-shadow:0 2px 6px rgba(0,0,0,.3);box-sizing:border-box}
+input[type=range]::-moz-range-track{height:12px;border-radius:99px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:12px;border-radius:99px;background:var(--water)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:6px solid var(--water)}
+input[type=range]:focus-visible{outline:3px solid var(--water);border-radius:8px}
+.ctl small{color:var(--muted)}
+.hist h2{font:800 .95rem/1.2 var(--display);margin:0 0 6px}
+.tries{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.tries li{border:1px dashed var(--line);border-radius:12px;padding:6px 2px;text-align:center;font-size:.7rem;line-height:1.35;color:var(--muted);min-height:4.2em;display:flex;flex-direction:column;justify-content:center}
+.tries li[class]{border:2px solid currentColor}
+.tries li b{display:block;font-size:.78rem}
+.tries .hit{color:var(--good)}.tries .low{color:var(--warn)}.tries .high{color:var(--bad)}
+.tries li span{color:var(--muted)}
+footer{display:grid;gap:10px;justify-items:center;align-content:start}
+details{font-size:.85rem;color:var(--muted);justify-self:stretch}
+summary{cursor:pointer;font-weight:800;color:var(--ink)}
+details p{margin:6px 0 0;line-height:1.45}
+@media (min-width:860px){
+  main{max-width:1040px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:20px;height:100%;min-height:640px}
+  #stage{grid-column:1;grid-row:1/-1}
+  header,.board,.think,.ctl,.hist,footer{grid-column:2}
+  .think p{font-size:1.05rem}
+}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+
+#install{position:fixed;z-index:20;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;background:var(--water);border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#install button{color:#06222f;font-size:1rem}
+#doinstall{padding:13px 8px 13px 20px}
+#noinstall{padding:13px 16px 13px 10px;opacity:.75}
+body.can-install main{padding-bottom:84px}
+#how{position:fixed;inset:0;z-index:30;background:rgba(8,12,28,.65);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#how div{background:var(--panel);border-radius:20px;padding:18px;max-width:420px;width:100%;box-sizing:border-box;margin-bottom:env(safe-area-inset-bottom,0px)}
+#how h2{font:800 1.25rem/1.2 var(--display);margin:0 0 8px}
+#how ol{margin:0 0 14px;padding-left:20px;line-height:1.55}
+#ok{background:var(--water);color:#06222f;width:100%;padding:12px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Desafio da <span>Garrafa</span></h1>
+    <div class="modes" role="group" aria-label="Modo de jogo">
+      <button type="button" id="m0" aria-pressed="true">Treino livre</button>
+      <button type="button" id="m10" aria-pressed="false">Desafio: 10 lançamentos</button>
+    </div>
+  </header>
+  <div class="board">
+    <div class="score">
+      <div>Nível<b id="lvl">1</b></div><div>Pontos<b id="pts">0</b></div>
+      <div>Sequência<b id="seq">0</b></div><div>Recorde<b id="rec">0</b></div><div><span id="tl">Tentativas</span><b id="tries">0</b></div>
+    </div>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <div id="next"></div>
+  </div>
+  <section class="think" aria-live="polite"><h2>Pense antes de lançar</h2><p id="tip"></p></section>
+  <div id="stage">
+    <canvas id="c" tabindex="0" aria-label="Arraste para cima e solte para lançar a garrafa. No teclado, segure espaço e solte."></canvas>
+    <div id="msg" aria-live="polite">Arraste para cima e solte</div>
+    <div id="end" role="status" hidden><h2>Fim do desafio</h2><p id="sum"></p><p>Antes de jogar de novo, explique: o que você fez nos lançamentos que deram certo?</p><button type="button" id="again">Jogar de novo</button></div>
+  </div>
+  <div class="ctl card">
+    <label for="water"><span>Água na garrafa</span><span id="wv">33%</span></label>
+    <input id="water" type="range" min="0" max="100" value="33">
+    <small>Teste quantidades diferentes e compare o giro.</small>
+  </div>
+  <section class="hist card"><h2>Seus últimos testes</h2><ol class="tries" id="log"></ol></section>
+  <footer>
+    <details><summary>Por que a água ajuda?</summary>
+      <p>No ar, a água se espalha dentro da garrafa e a massa fica mais distante do centro de giro. O giro fica mais lento (conservação do momento angular) e a garrafa tem mais chance de chegar em pé. Este jogo usa uma versão simplificada dessa física.</p>
+    </details>
+    <button type="button" id="new">Novo jogador</button>
+  </footer>
+</main>
+<div id="install" hidden><button type="button" id="doinstall">⤓ Instalar</button><button type="button" id="noinstall" aria-label="Esconder o botão Instalar">✕</button></div>
+<div id="how" role="dialog" aria-modal="true" aria-labelledby="howt" hidden><div><h2 id="howt">Como instalar</h2><ol id="steps"></ol><button type="button" id="ok">Entendi</button></div></div>
+<script>
+
+const $=id=>document.getElementById(id),cv=$("c"),g=cv.getContext("2d");
+let W=0,H=0,water=.33,state="ready",t=0,power=0,drag=null,charging=false,shot=null,angle=0,lift=0,parts=0;
+let pts=0,seq=0,tries=0,rec=0;try{rec=+localStorage.getItem("garrafa-rec")||0}catch(e){}
+$("rec").textContent=rec;
+const bh=()=>Math.min(H*.28,W*.6),bw=()=>bh()*.36,table=()=>H*.84;
+const quality=w=>Math.exp(-(((w-.3)/.22)**2));
+let hits=0,fails=0,history=[],limit=0,bestRun=0,best=0;
+try{best=+localStorage.getItem("garrafa-desafio")||0}catch(e){}
+function progress(){const l=level(),left=(l===1?3:7)-hits;
+  $("bar").style.width=(l===1?hits/3:l===2?(hits-3)/4:1)*100+"%";
+  $("next").textContent=l===3?"Nível máximo":`${left===1?"Falta 1 acerto":`Faltam ${left} acertos`} para o nível ${l+1}`}
+function counter(){progress();$("tl").textContent=limit?"Restam":"Tentativas";$("tries").textContent=limit?limit-tries:tries}
+function finish(){state="over";angle=parts=0;if(pts>best){best=pts;try{localStorage.setItem("garrafa-desafio",best)}catch(e){}}
+  $("sum").textContent=`${pts} ponto${pts===1?"":"s"}, ${hits} acerto${hits===1?"":"s"} em ${limit} lançamentos e melhor sequência de ${bestRun}. Melhor desafio neste aparelho: ${best} ponto${best===1?"":"s"}.`;
+  $("msg").textContent="";$("end").hidden=false;$("again").focus()}
+function setMode(n){limit=n;$("m0").setAttribute("aria-pressed",!n);$("m10").setAttribute("aria-pressed",!!n);restart()}
+const level=()=>hits>=7?3:hits>=3?2:1;
+const START="Faça um lançamento de teste. Observe a garrafa no ar: o que acontece com o giro quando você arrasta mais ou menos?";
+function renderLog(){
+  const items=history.slice(-4).map(h=>`<li class="${h.hit?"hit":h.err<0?"low":"high"}"><b>${h.label}</b><span>força ${h.f}<br>água ${h.w}%</span></li>`);
+  while(items.length<4)items.push("<li>sem teste</li>");
+  $("log").innerHTML=items.join("");
+}
+function think(h){
+  const prev=history[history.length-2];
+  if(h.hit)return seq>=3?"Três ou mais seguidas! Explique a um colega o que você faz para repetir o acerto.":"Deu certo! Olhe a força e a água deste teste. Você consegue repetir o mesmo gesto?";
+  if(prev&&prev.w!==h.w&&Math.abs(prev.f-h.f)>3)return"Você mudou a força e a água ao mesmo tempo. Como saber qual das duas fez a diferença?";
+  const same=history.filter(x=>x.w===h.w&&!x.hit);
+  const low=Math.max(...same.filter(x=>x.turns<1).map(x=>x.f)),high=Math.min(...same.filter(x=>x.turns>1&&x.turns<1.5).map(x=>x.f));
+  if(isFinite(low)&&isFinite(high)&&low<high)return`Com ${h.w}% de água, a força ${low} girou pouco e a força ${high} girou demais. Que força você testaria agora, e por quê?`;
+  if(fails>=6&&(h.w<18||h.w>48))return"Muitas tentativas com essa água. Mude a quantidade e compare: a garrafa chega mais perto de ficar em pé?";
+  if(fails>=6)return"Escolha uma quantidade de água e não mexa nela. Mude só a força, um pouco de cada vez, e compare os testes.";
+  if(h.turns<.6)return"A garrafa quase não deu a volta. O que precisa mudar no seu arraste?";
+  if(h.err<0)return Math.abs(h.err)<45?"Faltou pouco giro. Você vai mudar muito ou só um pouquinho a força?":"Ela chegou à mesa antes de completar o giro. O que faz a garrafa girar mais?";
+  return h.err<45?"Passou por pouco. Qual ajuste pequeno você pode fazer?":"Ela girou além do ponto. Compare com o teste anterior: o que você faria diferente?";
+}
+function restart(){pts=seq=tries=hits=fails=bestRun=0;history=[];drag=null;charging=false;$("end").hidden=true;state="ready";angle=parts=t=power=0;
+  for(const [i,v] of [["pts",0],["seq",0],["lvl",1]])$(i).textContent=v;
+  counter();
+  $("tip").textContent=START;$("msg").textContent="Arraste para cima e solte";renderLog()}
+function resize(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(cv);resize();
+
+// contorno de garrafa PET: x em unidades de largura, y em unidades de altura, centro em 0,0
+function path(w,h){
+  const M=(x,y)=>g.moveTo(x*w,y*h),L=(x,y)=>g.lineTo(x*w,y*h),Q=(a,b,x,y)=>g.quadraticCurveTo(a*w,b*h,x*w,y*h),C=(a,b,c,d,x,y)=>g.bezierCurveTo(a*w,b*h,c*w,d*h,x*w,y*h);
+  g.beginPath();M(-.38,.5);Q(-.5,.5,-.5,.45);
+  L(-.5,.34);Q(-.43,.32,-.5,.30);L(-.5,.23);Q(-.43,.21,-.5,.19);
+  L(-.5,.08);C(-.5,.05,-.44,.05,-.44,.02);L(-.44,-.11);C(-.44,-.14,-.5,-.14,-.5,-.17);
+  C(-.5,-.28,-.19,-.31,-.17,-.39);L(-.17,-.455);L(.17,-.455);L(.17,-.39);
+  C(.19,-.31,.5,-.28,.5,-.17);C(.5,-.14,.44,-.14,.44,-.11);L(.44,.02);C(.44,.05,.5,.05,.5,.08);
+  L(.5,.19);Q(.43,.21,.5,.23);L(.5,.30);Q(.43,.32,.5,.34);L(.5,.45);Q(.5,.5,.38,.5);
+  L(.27,.5);Q(.16,.468,.06,.5);L(-.06,.5);Q(-.16,.468,-.27,.5);g.closePath();
+}
+function across(w,stops){const gr=g.createLinearGradient(-w/2,0,w/2,0);stops.forEach(([o,c])=>gr.addColorStop(o,c));return gr}
+function bead(x,y,r,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,r,r*1.35,x,0,7);g.fill();
+  g.fillStyle="rgba(255,255,255,.7)";g.beginPath();g.arc(x-r*.3,y-r*.5,r*.28,0,7);g.fill()}
+// superfície da água, com ondulação
+function surface(level,span,amp,phase,wl){
+  const line=()=>{for(let x=-span;x<=span;x+=2)g.lineTo(x,level+amp*Math.sin(x/wl+phase))};
+  g.beginPath();g.moveTo(-span,span);line();g.lineTo(span,span);g.closePath();g.fill();
+  g.beginPath();line();g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=2;g.stroke();
+}
+function bottle(w,h,flying,c){
+  const water_=c("--water");
+  path(w,h);g.fillStyle=across(w,[[0,"rgba(90,165,190,.42)"],[.2,"rgba(255,255,255,.3)"],[.55,"rgba(200,235,245,.16)"],[1,"rgba(70,140,170,.45)"]]);g.fill();
+  g.save();path(w,h);g.clip();
+  if(water>0){
+    g.fillStyle=water_;g.globalAlpha=.8;
+    if(flying){
+      const spread=Math.sin(Math.PI*Math.min(1,t/shot.T))*shot.q,pool=water*(1-.7*spread);
+      surface(h*(.5-.95*pool),h,w*.09*spread,t*22,w*.13);
+      g.globalAlpha=.9;const n=Math.round(55*water*spread);
+      for(let i=0;i<n;i++)bead(Math.sin(i*12.9+t*9)*w*.4,h*(.42-.78*((i*.618+t*.4)%1)),w*(.035+.065*((i*.37)%1)),water_);
+    }else{
+      const sn=Math.sin(angle),k=Math.cos(angle),ys=samples.map(([x,y])=>x*w*sn+y*h*k).sort((a,b)=>b-a);
+      const level=water>=1?-h:ys[Math.min(ys.length-1,Math.floor(water*ys.length))];
+      g.save();g.rotate(-angle);surface(level,h,state==="land"?w*.14*Math.exp(-3*t):0,t*17,w*.17);g.restore();
+    }
+    g.globalAlpha=1;
+  }
+  // sombra lateral do cilindro
+  g.fillStyle=across(w,[[0,"rgba(0,35,60,.34)"],[.28,"rgba(0,35,60,0)"],[.72,"rgba(0,35,60,0)"],[1,"rgba(0,35,60,.4)"]]);g.fillRect(-w,-h,2*w,2*h);
+  // frisos do plástico
+  g.lineWidth=1.4;
+  for(const y of[-.205,.205,.32,.43]){
+    g.strokeStyle="rgba(20,85,110,.45)";g.beginPath();g.moveTo(-w/2,y*h);g.quadraticCurveTo(0,(y+.014)*h,w/2,y*h);g.stroke();
+    g.strokeStyle="rgba(255,255,255,.4)";g.beginPath();g.moveTo(-w/2,y*h+2);g.quadraticCurveTo(0,(y+.014)*h+2,w/2,y*h+2);g.stroke();
+  }
+  // rótulo
+  g.fillStyle=across(w,[[0,"#9fb6c0"],[.25,"#ffffff"],[.65,"#eef6f8"],[1,"#8ea8b4"]]);g.globalAlpha=.92;g.fillRect(-w/2,-.108*h,w,.126*h);g.globalAlpha=1;
+  g.fillStyle="#1878a8";g.fillRect(-w/2,-.108*h,w,.014*h);g.fillRect(-w/2,.004*h,w,.014*h);
+  g.font=`800 ${w*.24}px "Baloo 2",sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText("ÁGUA",0,-.043*h);g.textBaseline="alphabetic";
+  // reflexos
+  g.lineCap="round";
+  for(const[x,a,lw]of[[-.31,.62,.1],[-.19,.28,.035],[.34,.32,.05]]){g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=w*lw;g.beginPath();g.moveTo(x*w,-.17*h);g.lineTo(x*w,.44*h);g.stroke()}
+  g.lineCap="butt";g.restore();
+  path(w,h);g.lineWidth=1.2;g.lineJoin="round";g.strokeStyle=c("--glass");g.stroke();
+  // anel do gargalo e tampa rosqueada
+  g.fillStyle=across(w*.5,[[0,"#7fa9b8"],[.35,"#eefafd"],[1,"#6c97a8"]]);g.fillRect(-w*.23,-h*.445,w*.46,h*.012);
+  g.fillStyle=c("--cap");g.beginPath();g.roundRect?g.roundRect(-w*.22,-h*.5,w*.44,h*.053,[w*.05,w*.05,1,1]):g.rect(-w*.22,-h*.5,w*.44,h*.053);g.fill();
+  g.fillStyle=across(w*.44,[[0,"rgba(0,0,0,.35)"],[.3,"rgba(255,255,255,.3)"],[.6,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,.4)"]]);g.fill();
+  g.strokeStyle="rgba(0,0,0,.28)";g.lineWidth=1;g.beginPath();for(let i=-4;i<=4;i++){g.moveTo(i*w*.045,-h*.49);g.lineTo(i*w*.045,-h*.45)}g.stroke();
+}
+const samples=[];for(let i=0;i<14;i++)for(let j=0;j<36;j++){const x=(i+.5)/14-.5,y=(j+.5)/36*.95-.45;
+  const half=y>-.17?.5:y>-.34?.2+(y+.34)/.17*.3:.19;if(Math.abs(x)<=half)samples.push([x,y])}
+
+function launch(p){
+  if(state!=="ready"||p<.06){power=0;return}
+  const turns=(.1+2*p)*(1.12-.4*water),q=quality(water),apex=H*(.2+.34*p),G=H*2.6,margin=[18,13,10][level()-1];
+  shot={total:turns*2*Math.PI,q,apex,T:2*Math.sqrt(2*apex/G),tol:(4+margin*q)*Math.PI/180,turns,f:Math.round(p*100),w:Math.round(water*100)};
+  state="fly";t=0;power=0;tries++;counter();$("msg").textContent="";
+}
+function land(){
+  const n=Math.round(shot.total/(2*Math.PI)),e=shot.total-n*2*Math.PI;
+  const tol=n>=2?shot.tol*.5:shot.tol;
+  const ok=Math.abs(e)<=tol,hit=ok&&n>=1,before=level();
+  state="land";t=0;shot.e=e;shot.n=n;shot.ok=ok;angle=e;
+  const err=Math.round((shot.total-Math.max(1,n)*2*Math.PI)*180/Math.PI);
+  let m,label;
+  if(hit){const gain=n>=2?3:1;pts+=gain;hits++;seq++;bestRun=Math.max(bestRun,seq);fails=0;m=n>=2?"Giro duplo em pé! +3":"Em pé! +1";label=n>=2?"2 voltas!":"em pé!";parts=1;
+    if(seq>rec){rec=seq;try{localStorage.setItem("garrafa-rec",rec)}catch(x){}}
+    if(level()>before)m=`Nível ${level()}! A margem de acerto diminuiu`+(level()===3?" e o número da força sumiu":"")}
+  else{seq=0;fails++;
+    if(ok){m="Ficou em pé, mas sem dar a volta";label="sem volta"}
+    else{m=n===0?"Não completou o giro":e<0?"Faltou giro":"Girou demais";
+      label=n===0?"sem volta":(err<0?"faltou ":"passou ")+Math.abs(err)+"°";
+      shot.rest=(e<0?-1:1)*Math.PI/2}}
+  const h={f:shot.f,w:shot.w,turns:shot.turns,err,hit,label};
+  history.push(h);if(history.length>30)history.shift();
+  $("tip").textContent=think(h);renderLog();
+  $("msg").textContent=m;$("pts").textContent=pts;$("seq").textContent=seq;$("rec").textContent=rec;$("lvl").textContent=level();progress();
+}
+function reset(){if(limit&&tries>=limit){finish();return}state="ready";angle=0;parts=0;t=0}
+
+function update(dt){
+  if(charging&&state==="ready")power=Math.min(1,power+dt*.7);
+  lift=0;
+  if(state==="fly"){t+=dt;const u=Math.min(1,t/shot.T),a=.6*shot.q;
+    angle=shot.total*(u+a*Math.sin(2*Math.PI*u)/(2*Math.PI));lift=shot.apex*4*u*(1-u);if(u>=1)land()}
+  else if(state==="over"){}
+  else if(state==="land"){t+=dt;
+    if(shot.ok)angle=shot.e*Math.exp(-5*t)*Math.cos(14*t);
+    else{const k=Math.min(1,t/.45);angle=shot.e+(shot.rest-shot.e)*k*k}
+    parts=Math.max(0,parts-dt*.8);if(t>1.5)reset()}
+}
+function scenery(c,ty){
+  // rabiscos de giz no quadro
+  g.save();g.strokeStyle=g.fillStyle=c("--chalk");g.globalAlpha=.2;g.lineWidth=2;g.lineCap="round";
+  g.setLineDash([5,9]);g.beginPath();g.moveTo(W*.12,ty-20);g.quadraticCurveTo(W*.27,ty-H*.78,W*.4,ty-H*.42);g.stroke();g.setLineDash([]);
+  g.beginPath();g.arc(W*.76,H*.31,26,-.4,4.4);g.stroke();
+  const ax=W*.76+26*Math.cos(4.4),ay=H*.31+26*Math.sin(4.4);g.beginPath();g.moveTo(ax-2,ay-9);g.lineTo(ax,ay);g.lineTo(ax-10,ay+2);g.stroke();
+  g.font='22px "Patrick Hand",cursive';g.textAlign="center";g.fillText("giro",W*.76,H*.31+6);g.fillText("força?",W*.18,H*.34);g.fillText("água?",W*.76,H*.58);
+  g.restore();
+  // carteira
+  const gr=g.createLinearGradient(0,ty,0,H);gr.addColorStop(0,c("--wood"));gr.addColorStop(1,c("--wood2"));g.fillStyle=gr;g.fillRect(0,ty,W,H-ty);
+  g.fillStyle="rgba(255,255,255,.3)";g.fillRect(0,ty,W,3);g.fillStyle="rgba(0,0,0,.22)";g.fillRect(0,ty+22,W,4);
+  g.strokeStyle="rgba(60,30,8,.22)";g.lineWidth=1.5;
+  for(let k=0;k<5;k++){const y=ty+33+k*(H-ty-36)/5;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(W*.3,y-5+k*2,W*.6,y+7-k*2,W,y);g.stroke()}
+}
+function draw(){
+  const css=getComputedStyle(document.documentElement),c=n=>css.getPropertyValue(n).trim();
+  g.clearRect(0,0,W,H);const ty=table(),h=bh(),w=bw();
+  scenery(c,ty);
+  const flying=state==="fly";
+  const rest=Math.abs(Math.sin(angle))*w/2+Math.abs(Math.cos(angle))*h/2;
+  const cx=W/2,cy=flying?ty-h/2-lift:ty-rest;
+  g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(cx,ty+8,w*(.8-.4*lift/H),5,0,0,7);g.fill();
+  g.save();g.translate(cx,cy);g.rotate(angle);bottle(w,h,flying,c);g.restore();
+  if(parts>0){const cols=[c("--cap"),c("--water"),"#f4b400"];for(let i=0;i<36;i++){const a=i*2.4,r=(1-parts)*W*(.2+(i%5)*.08);g.globalAlpha=parts;g.fillStyle=cols[i%3];g.fillRect(cx+Math.cos(a)*r,ty-h+Math.sin(a)*r,7,7)}g.globalAlpha=1}
+  if(state==="ready"){
+    const mh=H*.45,x=W-30,y=ty-mh-14,rr=(a,b,c_,d,e)=>{g.beginPath();g.roundRect?g.roundRect(a,b,c_,d,e):g.rect(a,b,c_,d)};
+    rr(x,y,16,mh,8);g.fillStyle="rgba(0,0,0,.28)";g.fill();
+    g.save();g.clip();g.fillStyle=c("--gold");g.fillRect(x,y+mh*(1-power),16,mh*power);g.restore();
+    rr(x,y,16,mh,8);g.strokeStyle=c("--chalk");g.lineWidth=2;g.stroke();
+    g.beginPath();for(let k=1;k<10;k++){g.moveTo(x,y+mh*k/10);g.lineTo(x+(k===5?10:6),y+mh*k/10)}g.lineWidth=1;g.stroke();
+    g.fillStyle=c("--chalk");g.font='18px "Patrick Hand",cursive';g.textAlign="right";g.fillText(level()<3?"força "+Math.round(power*100):"força ?",W-10,y-9);
+  }
+}
+let last=0;function loop(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+cv.addEventListener("pointerdown",e=>{if(state!=="ready")return;drag=e.clientY;power=0;cv.setPointerCapture(e.pointerId);$("msg").textContent="Solte para lançar"});
+cv.addEventListener("pointermove",e=>{if(drag!==null)power=Math.max(0,Math.min(1,(drag-e.clientY)/(H*.45)))});
+cv.addEventListener("pointerup",()=>{if(drag!==null){drag=null;launch(power)}});
+cv.addEventListener("pointercancel",()=>{drag=null;power=0});
+cv.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();if(!e.repeat&&state==="ready"){charging=true;power=0}}});
+cv.addEventListener("keyup",e=>{if(e.code==="Space"&&charging){charging=false;launch(power)}});
+$("new").addEventListener("click",restart);$("again").addEventListener("click",restart);
+$("m0").addEventListener("click",()=>setMode(0));$("m10").addEventListener("click",()=>setMode(10));$("tip").textContent=START;renderLog();
+$("water").addEventListener("input",e=>{water=e.target.value/100;$("wv").textContent=e.target.value+"%";e.target.style.setProperty("--fill",e.target.value+"%")});
+
+// instalação
+(()=>{
+  const box=$("install"),how=$("how");let prompt_=null;
+  const standalone=matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches||navigator.standalone===true;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const show=v=>{box.hidden=!v;document.body.classList.toggle("can-install",v)};
+  show(!standalone);
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt_=e;show(true)});
+  addEventListener("appinstalled",()=>{prompt_=null;show(false)});
+  $("doinstall").addEventListener("click",async()=>{
+    if(prompt_){const p=prompt_;prompt_=null;p.prompt();const r=await p.userChoice;if(r.outcome==="accepted")show(false);return}
+    const list=ios?["Abra esta página no Safari.","Toque no botão Compartilhar (quadrado com uma seta para cima). Ele pode estar dentro do menu ⋯.","Escolha Adicionar à Tela de Início e toque em Adicionar."]
+      :["Abra esta página no Chrome (se veio pelo WhatsApp, use a opção Abrir no navegador).","Toque no menu ⋮ do navegador.","Escolha Instalar app ou Adicionar à tela inicial. Se o jogo já estiver instalado, procure o ícone no celular."];
+    $("steps").innerHTML=list.map(x=>`<li>${x}</li>`).join("");how.hidden=false;$("ok").focus();
+  });
+  $("noinstall").addEventListener("click",()=>show(false));
+  $("ok").addEventListener("click",()=>how.hidden=true);
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
